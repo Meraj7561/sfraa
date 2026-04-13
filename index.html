@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>SFRA Engineering LLP | Construction & Infrastructure Experts</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- GSAP & ScrollTrigger -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            cursor: none;
+        }
+
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            background: #0a0a0a;
+            color: #ffffff;
+            overflow-x: hidden;
+        }
+
+        /* Custom Cursor */
+        .cursor-dot {
+            position: fixed;
+            width: 8px;
+            height: 8px;
+            background: #f5a623;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 10000;
+            transition: transform 0.1s ease;
+            box-shadow: 0 0 15px #f5a623;
+        }
+        .cursor-outline {
+            position: fixed;
+            width: 40px;
+            height: 40px;
+            border: 2px solid rgba(245, 166, 35, 0.6);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9999;
+            transition: all 0.15s ease-out;
+            backdrop-filter: blur(2px);
+        }
+        @media (max-width: 768px) {
+            .cursor-dot, .cursor-outline { display: none; }
+            body { cursor: auto; }
+        }
+
+        /* Canvas 3D Background */
+        #canvas-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* Main Content */
+        .main-content {
+            position: relative;
+            z-index: 2;
+        }
+
+        /* Glassmorphism Navbar */
+        .glass-nav {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 90%;
+            max-width: 1300px;
+            background: rgba(10, 15, 20, 0.75);
+            backdrop-filter: blur(12px);
+            border-radius: 60px;
+            border: 1px solid rgba(245, 166, 35, 0.3);
+            padding: 12px 32px;
+            z-index: 1000;
+            transition: all 0.3s;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+        }
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .logo-text {
+            font-size: 1.6rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #fff, #f5a623);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .nav-links {
+            display: flex;
+            gap: 1.5rem;
+            list-style: none;
+        }
+        .nav-links a {
+            text-decoration: none;
+            color: #e2e8f0;
+            font-weight: 500;
+            transition: 0.3s;
+            padding: 8px 16px;
+            border-radius: 40px;
+        }
+        .nav-links a:hover, .nav-links a.active {
+            background: rgba(245, 166, 35, 0.2);
+            color: #f5a623;
+            box-shadow: 0 0 12px rgba(245,166,35,0.3);
+        }
+        .mobile-menu {
+            display: none;
+            font-size: 1.8rem;
+            background: none;
+            border: none;
+            color: #f5a623;
+        }
+        @media (max-width: 900px) {
+            .nav-links {
+                position: fixed;
+                top: 0;
+                right: -100%;
+                width: 70%;
+                height: 100vh;
+                background: rgba(5, 8, 17, 0.95);
+                backdrop-filter: blur(20px);
+                flex-direction: column;
+                justify-content: center;
+                align-items: center;
+                transition: 0.4s;
+                z-index: 1001;
+            }
+            .nav-links.active {
+                right: 0;
+            }
+            .mobile-menu {
+                display: block;
+            }
+            .glass-nav {
+                padding: 12px 20px;
+            }
+        }
+
+        /* Hero */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 0 2rem;
+        }
+        .hero h1 {
+            font-size: 5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #ffffff, #f5a623, #ffcc44);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 1rem;
+        }
+        .hero p {
+            font-size: 1.3rem;
+            color: #a0aec0;
+            max-width: 700px;
+            margin: 0 auto 2rem;
+        }
+        .btn-group {
+            display: flex;
+            gap: 1.5rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        .btn {
+            padding: 14px 38px;
+            border-radius: 60px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+        .btn-primary {
+            background: linear-gradient(95deg, #f5a623, #ffcc44);
+            color: #0a0f1c;
+            box-shadow: 0 8px 20px rgba(245,166,35,0.4);
+        }
+        .btn-outline {
+            border: 2px solid #f5a623;
+            color: #f5a623;
+            background: transparent;
+        }
+        .btn-primary:hover, .btn-outline:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 30px rgba(245,166,35,0.3);
+        }
+        .btn::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.5);
+            transform: translate(-50%, -50%);
+            transition: width 0.5s, height 0.5s;
+        }
+        .btn:active::after {
+            width: 300px;
+            height: 300px;
+            opacity: 0;
+        }
+
+        section {
+            padding: 100px 0;
+        }
+        .container {
+            width: 90%;
+            max-width: 1300px;
+            margin: 0 auto;
+        }
+        .section-title {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+        .section-title h2 {
+            font-size: 3rem;
+            background: linear-gradient(120deg, #fff, #f5a623);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            display: inline-block;
+        }
+
+        .glass-card {
+            background: rgba(20, 25, 40, 0.6);
+            backdrop-filter: blur(10px);
+            border-radius: 32px;
+            border: 1px solid rgba(245, 166, 35, 0.25);
+            padding: 2rem;
+            transition: all 0.4s;
+            overflow: hidden;
+        }
+        .glass-card:hover {
+            transform: translateY(-12px) scale(1.02);
+            border-color: #f5a623;
+            box-shadow: 0 20px 40px rgba(245,166,35,0.2);
+        }
+
+        .about-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+        }
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(4,1fr);
+            gap: 1.5rem;
+            margin-top: 3rem;
+        }
+        .stat-item {
+            text-align: center;
+            padding: 1.8rem;
+            background: rgba(0,0,0,0.4);
+            border-radius: 24px;
+            border: 1px solid rgba(245,166,35,0.3);
+        }
+        .stat-number {
+            font-size: 3rem;
+            font-weight: 800;
+            color: #f5a623;
+        }
+
+        .team-grid, .services-grid, .software-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+        .team-img {
+            width: 100%;
+            height: 280px;
+            object-fit: cover;
+            border-radius: 24px;
+            margin-bottom: 1rem;
+            border: 2px solid rgba(245,166,35,0.4);
+        }
+        .service-icon {
+            font-size: 3rem;
+            color: #f5a623;
+            margin-bottom: 1rem;
+            display: inline-block;
+            animation: float 3s infinite ease;
+        }
+        @keyframes float {
+            0%,100%{ transform: translateY(0); }
+            50%{ transform: translateY(-8px); }
+        }
+
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+            gap: 2rem;
+        }
+        .gallery-item {
+            border-radius: 28px;
+            overflow: hidden;
+            cursor: pointer;
+        }
+        .gallery-img {
+            height: 260px;
+            overflow: hidden;
+        }
+        .gallery-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.6s;
+        }
+        .gallery-item:hover .gallery-img img {
+            transform: scale(1.1);
+        }
+
+        .contact-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3rem;
+        }
+        input, textarea {
+            width: 100%;
+            background: rgba(30,41,59,0.7);
+            border: 1px solid #334155;
+            padding: 14px;
+            border-radius: 20px;
+            color: white;
+            margin-bottom: 1rem;
+        }
+
+        .progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 0%;
+            height: 4px;
+            background: linear-gradient(90deg, #f5a623, #ffcc44);
+            z-index: 10001;
+            transition: width 0.1s;
+            box-shadow: 0 0 10px #f5a623;
+        }
+
+        /* Page Transition Overlay */
+        .page-transition {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #f5a623;
+            z-index: 10002;
+            transform: translateX(100%);
+            pointer-events: none;
+        }
+
+        footer {
+            background: #030712;
+            padding: 2rem;
+            text-align: center;
+            border-top: 1px solid rgba(245,166,35,0.3);
+        }
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 2.8rem; }
+            .about-grid, .contact-grid, .stats-row { grid-template-columns: 1fr; }
+            .stats-row { grid-template-columns: repeat(2,1fr); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="progress-bar" id="progressBar"></div>
+<div class="page-transition" id="pageTransition"></div>
+<div class="cursor-dot"></div>
+<div class="cursor-outline"></div>
+
+<canvas id="canvas-bg"></canvas>
+
+<div class="main-content">
+    <div class="glass-nav">
+        <nav class="navbar">
+            <div class="logo-text">SFRA ENGINEERING LLP</div>
+            <ul class="nav-links" id="navLinks">
+                <li><a href="#home" data-page="home">Home</a></li>
+                <li><a href="#about" data-page="about">About</a></li>
+                <li><a href="#vision" data-page="vision">Vision</a></li>
+                <li><a href="#team" data-page="team">Team</a></li>
+                <li><a href="#services" data-page="services">Services</a></li>
+                <li><a href="#gallery" data-page="gallery">Gallery</a></li>
+                <li><a href="#contact" data-page="contact">Contact</a></li>
+            </ul>
+            <button class="mobile-menu" id="mobileMenuBtn"><i class="fas fa-bars"></i></button>
+        </nav>
+    </div>
+
+    <section id="home">
+        <div class="hero">
+            <div>
+                <h1>Building The Nation's<br><span style="color:#f5a623">Infrastructure</span></h1>
+                <p>RCC · Steel · Railways · Highways · Bridges — Precision Engineering for Tomorrow.</p>
+                <div class="btn-group">
+                    <a href="#gallery" class="btn btn-primary">Explore Projects</a>
+                    <a href="#contact" class="btn btn-outline">Connect Now</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="about">
+        <div class="container">
+            <div class="section-title"><h2>About Company</h2></div>
+            <div class="about-grid">
+                <div class="glass-card">
+                    <p style="font-size:1.1rem">SFRA Engineering LLP is a multidisciplinary civil engineering firm delivering high-end design, DPR, and construction engineering for buildings, railways, highways, and bridges. ISO 9001:2015 certified.</p>
+                    <p style="margin-top:1rem"><i class="fas fa-map-marker-alt" style="color:#f5a623"></i> 29A, BLOCK A3, SECTOR-71, NOIDA, UP 201301</p>
+                    <p><i class="fas fa-envelope"></i> sfraengineeringllp@gmail.com</p>
+                    <div style="margin-top:1rem"><span style="background:#f5a62322; padding:6px 14px; border-radius:40px;">GST: 09AFJFS4813B1Z2</span></div>
+                </div>
+                <div class="glass-card">
+                    <h3><i class="fas fa-phone-alt"></i> Contact</h3>
+                    <p>📞 +91 9955965752 / +91 7065905870</p>
+                    <div class="stats-row" style="margin-top:1rem; grid-template-columns:1fr 1fr">
+                        <div><span class="stat-number">10+</span><br>Years Exp</div>
+                        <div><span class="stat-number">100+</span><br>Projects</div>
+                    </div>
+                </div>
+            </div>
+            <div class="stats-row" id="statsRow">
+                <div class="stat-item"><div class="stat-number" data-count="12">0</div><div>Years Experience</div></div>
+                <div class="stat-item"><div class="stat-number" data-count="156">0</div><div>Projects Delivered</div></div>
+                <div class="stat-item"><div class="stat-number" data-count="45">0</div><div>Expert Engineers</div></div>
+                <div class="stat-item"><div class="stat-number" data-count="98">0</div><div>Satisfied Clients</div></div>
+            </div>
+        </div>
+    </section>
+
+    <section id="vision">
+        <div class="container">
+            <div class="section-title"><h2>Vision & Mission</h2></div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:2rem">
+                <div class="glass-card"><i class="fas fa-eye" style="font-size:2.5rem; color:#f5a623"></i><h3>Vision</h3><p>To be India's most trusted engineering partner delivering world-class infrastructure design.</p></div>
+                <div class="glass-card"><i class="fas fa-bullseye" style="font-size:2.5rem; color:#f5a623"></i><h3>Mission</h3><p>Deliver sustainable, cost-effective & technically superior solutions with integrity.</p></div>
+            </div>
+        </div>
+    </section>
+
+    <section id="team">
+        <div class="container">
+            <div class="section-title"><h2>Core Team</h2></div>
+            <div class="team-grid">
+                <div class="glass-card"><img src="./img/ggg.jpeg" class="team-img"><h3>ARUN KUMAR</h3><p style="color:#f5a623">Sr. Structure Engineer</p><p>RCC/Steel, DPR, Bridges, PEBs, High-rises</p></div>
+                <div class="glass-card"><img src="./img/mamta.jpeg" class="team-img"><h3>MAMTA SINGH</h3><p style="color:#f5a623">Director</p><p>Strategic leadership, project coordination</p></div>
+                <div class="glass-card"><img src="./img/saif.jpeg" class="team-img"><h3>SAIF ALI KHAN</h3><p style="color:#f5a623">Managing Director</p><p>Structural health monitoring, Green buildings, EIA</p></div>
+            </div>
+        </div>
+    </section>
+
+    <section id="services">
+        <div class="container">
+            <div class="section-title"><h2>Our Expertise</h2></div>
+            <div class="services-grid">
+                <div class="glass-card"><div class="service-icon"><i class="fas fa-building"></i></div><h3>Structural Design</h3><p>RCC/Steel for all infra projects</p></div>
+                <div class="glass-card"><div class="service-icon"><i class="fas fa-train"></i></div><h3>Railway Engg</h3><p>ROB, FOB, station design</p></div>
+                <div class="glass-card"><div class="service-icon"><i class="fas fa-road"></i></div><h3>Highway & Bridges</h3><p>IRC standard bridges, culverts</p></div>
+                <div class="glass-card"><div class="service-icon"><i class="fas fa-cube"></i></div><h3>BIM Modeling</h3><p>Revit, clash detection, 4D</p></div>
+                <div class="glass-card"><div class="service-icon"><i class="fas fa-file-alt"></i></div><h3>DPR & Pre-Bid</h3><p>Detailed project reports</p></div>
+                <div class="glass-card"><div class="service-icon"><i class="fas fa-industry"></i></div><h3>PEB Structures</h3><p>Pre-engineered building design</p></div>
+            </div>
+        </div>
+    </section>
+
+    <section id="software">
+        <div class="container">
+            <div class="section-title"><h2>Tech Stack</h2></div>
+            <div class="software-grid">
+                <div class="glass-card"><i class="fas fa-drafting-compass" style="font-size:2rem"></i><h3>AutoCAD</h3></div>
+                <div class="glass-card"><i class="fas fa-cube" style="font-size:2rem"></i><h3>Revit</h3></div>
+                <div class="glass-card"><i class="fas fa-chart-line" style="font-size:2rem"></i><h3>STAAD.Pro</h3></div>
+                <div class="glass-card"><i class="fas fa-building" style="font-size:2rem"></i><h3>ETABS</h3></div>
+            </div>
+        </div>
+    </section>
+
+    <section id="gallery">
+        <div class="container">
+            <div class="section-title"><h2>Project Gallery</h2></div>
+            <div class="gallery-grid" id="galleryGrid"></div>
+        </div>
+    </section>
+
+    <section id="contact">
+        <div class="container">
+            <div class="section-title"><h2>Let's Connect</h2></div>
+            <div class="contact-grid">
+                <div class="glass-card">
+                    <h3><i class="fas fa-map-marker-alt"></i> Office</h3>
+                    <p>29A, BLOCK A3, SECTOR-71, NOIDA, UP 201301</p>
+                    <h3><i class="fas fa-phone-alt"></i> Call</h3>
+                    <p>+91 9955965752 / +91 7065905870</p>
+                    <h3><i class="fas fa-envelope"></i> Email</h3>
+                    <p>sfraengineeringllp@gmail.com</p>
+                </div>
+                <div class="glass-card">
+                    <form id="contactForm">
+                        <input type="text" placeholder="Full Name" id="name" required>
+                        <input type="email" placeholder="Email" id="email" required>
+                        <input type="text" placeholder="Subject">
+                        <textarea rows="4" placeholder="Message"></textarea>
+                        <button type="submit" class="btn btn-primary" style="width:100%">Send Message <i class="fas fa-paper-plane"></i></button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <p>© 2025 SFRA Engineering LLP | Engineered with Precision | ISO 9001:2015</p>
+        <div style="margin-top:1rem; gap:1rem; display:flex; justify-content:center">
+            <a href="#" style="color:#f5a623"><i class="fab fa-linkedin fa-lg"></i></a>
+            <a href="#" style="color:#f5a623"><i class="fab fa-instagram fa-lg"></i></a>
+        </div>
+    </footer>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+    // ========== CONSTRUCTION THEMED 3D BACKGROUND ==========
+    const canvas = document.getElementById('canvas-bg');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x0a0a0a);
+    scene.fog = new THREE.FogExp2(0x0a0a0a, 0.008);
+    
+    const camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 1000);
+    camera.position.set(0, 3, 14);
+    
+    const renderer = new THREE.WebGLRenderer({ canvas, alpha: false });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(window.devicePixelRatio);
+
+    // Lighting
+    const ambient = new THREE.AmbientLight(0x333333);
+    scene.add(ambient);
+    const mainLight = new THREE.DirectionalLight(0xf5a623, 0.8);
+    mainLight.position.set(5, 8, 3);
+    scene.add(mainLight);
+    const fillLight = new THREE.PointLight(0x4466cc, 0.4);
+    fillLight.position.set(-3, 2, 4);
+    scene.add(fillLight);
+    
+    // CONSTRUCTION THEME: Rotating Crane-like structure + Gears + Floating debris particles
+    const craneGroup = new THREE.Group();
+    
+    // Central tower (construction crane tower)
+    const towerGeo = new THREE.BoxGeometry(0.8, 5, 0.8);
+    const metalMat = new THREE.MeshStandardMaterial({ color: 0xcc8844, metalness: 0.7, roughness: 0.4 });
+    const tower = new THREE.Mesh(towerGeo, metalMat);
+    tower.position.y = 2.5;
+    craneGroup.add(tower);
+    
+    // Crane arm (horizontal)
+    const armGeo = new THREE.BoxGeometry(4.5, 0.3, 0.6);
+    const arm = new THREE.Mesh(armGeo, metalMat);
+    arm.position.set(1.8, 4.2, 0);
+    craneGroup.add(arm);
+    
+    // Counterweight
+    const weightGeo = new THREE.BoxGeometry(1.2, 0.8, 0.8);
+    const weightMat = new THREE.MeshStandardMaterial({ color: 0xaa6644 });
+    const counterweight = new THREE.Mesh(weightGeo, weightMat);
+    counterweight.position.set(-1.5, 4.2, 0);
+    craneGroup.add(counterweight);
+    
+    // Hanging hook
+    const hookGeo = new THREE.CylinderGeometry(0.15, 0.25, 0.8, 6);
+    const hook = new THREE.Mesh(hookGeo, new THREE.MeshStandardMaterial({ color: 0xffaa66, metalness: 0.9 }));
+    hook.position.set(3.2, 3.6, 0);
+    craneGroup.add(hook);
+    
+    scene.add(craneGroup);
+    
+    // Rotating Gears (Construction machinery feel)
+    const gearGroup = new THREE.Group();
+    const gearMat = new THREE.MeshStandardMaterial({ color: 0xdd9933, metalness: 0.8, roughness: 0.3 });
+    const gear1Geo = new THREE.TorusGeometry(0.9, 0.12, 32, 60);
+    const gear1 = new THREE.Mesh(gear1Geo, gearMat);
+    gear1.rotation.x = Math.PI / 2;
+    gear1.position.set(-2.5, 1.2, -1);
+    gearGroup.add(gear1);
+    
+    const gear2Geo = new THREE.TorusGeometry(0.65, 0.1, 32, 50);
+    const gear2 = new THREE.Mesh(gear2Geo, gearMat);
+    gear2.rotation.x = Math.PI / 2;
+    gear2.position.set(-3.2, 0.8, -1.2);
+    gearGroup.add(gear2);
+    
+    const gear3Geo = new THREE.TorusGeometry(0.7, 0.1, 32, 50);
+    const gear3 = new THREE.Mesh(gear3Geo, gearMat);
+    gear3.rotation.z = Math.PI / 2;
+    gear3.position.set(3, 1.5, -1.5);
+    gearGroup.add(gear3);
+    scene.add(gearGroup);
+    
+    // Floating Construction Debris / Dust Particles (2000+)
+    const particleCount = 2200;
+    const particlesGeo = new THREE.BufferGeometry();
+    const positions = new Float32Array(particleCount * 3);
+    for (let i = 0; i < particleCount; i++) {
+        positions[i*3] = (Math.random() - 0.5) * 55;
+        positions[i*3+1] = (Math.random() - 0.5) * 25 + 2;
+        positions[i*3+2] = (Math.random() - 0.5) * 40 - 15;
+    }
+    particlesGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    const particleMat = new THREE.PointsMaterial({ color: 0xf5a623, size: 0.07, transparent: true, opacity: 0.5 });
+    const particles = new THREE.Points(particlesGeo, particleMat);
+    scene.add(particles);
+    
+    // Sparkle stars (construction site lights)
+    const starsGeo = new THREE.BufferGeometry();
+    const starsPos = [];
+    for (let i = 0; i < 600; i++) {
+        starsPos.push((Math.random() - 0.5) * 180);
+        starsPos.push((Math.random() - 0.5) * 80);
+        starsPos.push((Math.random() - 0.5) * 70 - 30);
+    }
+    starsGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(starsPos), 3));
+    const starsMat = new THREE.PointsMaterial({ color: 0xffcc66, size: 0.1, transparent: true, opacity: 0.6 });
+    const stars = new THREE.Points(starsGeo, starsMat);
+    scene.add(stars);
+    
+    // Rotating Ground ring (construction site outline)
+    const ringGeo = new THREE.TorusGeometry(3.2, 0.08, 64, 200);
+    const ringMatGlow = new THREE.MeshStandardMaterial({ color: 0xf5a623, emissive: 0x442200 });
+    const ringGround = new THREE.Mesh(ringGeo, ringMatGlow);
+    ringGround.rotation.x = Math.PI / 2;
+    ringGround.position.y = -1.2;
+    scene.add(ringGround);
+    
+    let mouseX = 0, mouseY = 0;
+    document.addEventListener('mousemove', (e) => {
+        mouseX = (e.clientX / window.innerWidth) * 2 - 1;
+        mouseY = (e.clientY / window.innerHeight) * 2 - 1;
+    });
+    
+    let time = 0;
+    function animate3D() {
+        requestAnimationFrame(animate3D);
+        time += 0.012;
+        
+        // Crane rotation and hook swing
+        craneGroup.rotation.y = Math.sin(time * 0.2) * 0.3;
+        hook.position.x = 3.2 + Math.sin(time * 2) * 0.05;
+        
+        // Gears rotation
+        gear1.rotation.z += 0.02;
+        gear2.rotation.z -= 0.025;
+        gear3.rotation.x += 0.015;
+        
+        // Particles float
+        particles.rotation.y += 0.0008;
+        stars.rotation.x += 0.0003;
+        ringGround.rotation.z += 0.003;
+        
+        // Mouse interactive camera
+        camera.position.x += (mouseX * 0.8 - camera.position.x) * 0.04;
+        camera.position.y += (-mouseY * 0.4 - camera.position.y) * 0.04;
+        camera.lookAt(0, 1.5, 0);
+        
+        renderer.render(scene, camera);
+    }
+    animate3D();
+    
+    window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+    
+    // ========== PAGE TRANSITIONS & SMOOTH SCROLL ==========
+    gsap.registerPlugin(ScrollTrigger);
+    
+    // Page transition effect when clicking nav links
+    const transitionOverlay = document.getElementById('pageTransition');
+    const navAnchors = document.querySelectorAll('.nav-links a');
+    
+    navAnchors.forEach(anchor => {
+        anchor.addEventListener('click', (e) => {
+            e.preventDefault();
+            const targetId = anchor.getAttribute('href').substring(1);
+            const targetSection = document.getElementById(targetId);
+            if (!targetSection) return;
+            
+            // Animate overlay
+            gsap.to(transitionOverlay, { x: '0%', duration: 0.5, ease: 'power2.inOut' });
+            setTimeout(() => {
+                targetSection.scrollIntoView({ behavior: 'instant', block: 'start' });
+                gsap.to(transitionOverlay, { x: '100%', duration: 0.5, ease: 'power2.inOut', delay: 0.1 });
+            }, 300);
+            
+            // Update active class
+            navAnchors.forEach(a => a.classList.remove('active'));
+            anchor.classList.add('active');
+            
+            // Close mobile menu
+            document.getElementById('navLinks').classList.remove('active');
+            document.getElementById('mobileMenuBtn').innerHTML = '<i class="fas fa-bars"></i>';
+        });
+    });
+    
+    // GSAP Fade animations on scroll
+    gsap.utils.toArray('.glass-card, .stat-item, .team-grid .glass-card, .services-grid .glass-card').forEach(el => {
+        gsap.from(el, {
+            scrollTrigger: { trigger: el, start: 'top 85%', toggleActions: 'play none none reverse' },
+            opacity: 0,
+            y: 60,
+            duration: 0.8,
+            ease: 'power2.out'
+        });
+    });
+    
+    // Count-up
+    const statNumbers = document.querySelectorAll('.stat-number[data-count]');
+    const animateNumbers = () => {
+        statNumbers.forEach(el => {
+            const target = parseInt(el.getAttribute('data-count'));
+            let current = 0;
+            const update = () => {
+                if (current < target) {
+                    current += Math.ceil(target / 45);
+                    if (current > target) current = target;
+                    el.innerText = current;
+                    requestAnimationFrame(update);
+                } else el.innerText = target;
+            };
+            update();
+        });
+    };
+    ScrollTrigger.create({ trigger: '#statsRow', start: 'top 80%', onEnter: animateNumbers, once: true });
+    
+    // Hero animations
+    gsap.from('.hero h1', { opacity: 0, y: 80, duration: 1, delay: 0.2 });
+    gsap.from('.hero p', { opacity: 0, y: 40, duration: 1, delay: 0.5 });
+    gsap.from('.btn-group', { opacity: 0, scale: 0.9, duration: 0.8, delay: 0.8 });
+    
+    // Progress Bar
+    window.addEventListener('scroll', () => {
+        const winScroll = document.documentElement.scrollTop;
+        const height = document.documentElement.scrollHeight - window.innerHeight;
+        const scrolled = (winScroll / height) * 100;
+        document.getElementById('progressBar').style.width = scrolled + '%';
+    });
+    
+    // Custom Cursor
+    const cursorDot = document.querySelector('.cursor-dot');
+    const cursorOutline = document.querySelector('.cursor-outline');
+    document.addEventListener('mousemove', (e) => {
+        cursorDot.style.transform = `translate(${e.clientX - 4}px, ${e.clientY - 4}px)`;
+        cursorOutline.style.transform = `translate(${e.clientX - 20}px, ${e.clientY - 20}px)`;
+    });
+    document.querySelectorAll('a, button, .btn').forEach(el => {
+        el.addEventListener('mouseenter', () => {
+            cursorOutline.style.transform = `scale(1.5)`;
+            cursorOutline.style.borderColor = '#fff';
+        });
+        el.addEventListener('mouseleave', () => {
+            cursorOutline.style.transform = `scale(1)`;
+            cursorOutline.style.borderColor = 'rgba(245,166,35,0.6)';
+        });
+    });
+    
+    // Mobile Menu
+    const mobileBtn = document.getElementById('mobileMenuBtn');
+    const navLinksMenu = document.getElementById('navLinks');
+    mobileBtn.addEventListener('click', () => {
+        navLinksMenu.classList.toggle('active');
+        mobileBtn.innerHTML = navLinksMenu.classList.contains('active') ? '<i class="fas fa-times"></i>' : '<i class="fas fa-bars"></i>';
+    });
+    
+    // Gallery Data (Construction/Engineering projects)
+    const galleryData = [
+        { img: "https://images.unsplash.com/photo-1541888946425-d81bb19240f5?w=800&h=500&fit=crop", title: "Metro Rail Viaduct", desc: "Elevated corridor design & construction" },
+        { img: "https://images.unsplash.com/photo-1581094794329-c8112a89af12?w=800&h=500&fit=crop", title: "Highway Flyover", desc: "Prestressed box girder bridge" },
+        { img: "https://images.unsplash.com/photo-1575361204480-aadea25e6e68?w=800&h=500&fit=crop", title: "Industrial PEB", desc: "30m span pre-engineered building" },
+        { img: "https://images.unsplash.com/photo-1503387762-592deb58ef4e?w=800&h=500&fit=crop", title: "Commercial Tower", desc: "Seismic RCC design high-rise" },
+        { img: "https://images.unsplash.com/photo-1574680096145-d05d474f215f?w=800&h=500&fit=crop", title: "Railway Bridge", desc: "Steel truss ROB over rail" },
+        { img: "https://images.unsplash.com/photo-1590642913589-44c8f4f8e6e7?w=800&h=500&fit=crop", title: "Auditorium Complex", desc: "Space frame & steel structure" }
+    ];
+    const galleryGrid = document.getElementById('galleryGrid');
+    galleryData.forEach(item => {
+        const div = document.createElement('div');
+        div.className = 'gallery-item glass-card';
+        div.innerHTML = `<div class="gallery-img"><img src="${item.img}" alt="${item.title}"></div><div class="gallery-info" style="padding:1rem"><h3>${item.title}</h3><p>${item.desc}</p></div>`;
+        div.addEventListener('click', () => {
+            const lightbox = document.createElement('div');
+            lightbox.style.position = 'fixed'; lightbox.style.top = 0; lightbox.style.left = 0; lightbox.style.width = '100%'; lightbox.style.height = '100%'; lightbox.style.background = 'rgba(0,0,0,0.95)'; lightbox.style.zIndex = 10000; lightbox.style.display = 'flex'; lightbox.style.alignItems = 'center'; lightbox.style.justifyContent = 'center'; lightbox.style.cursor = 'pointer';
+            const imgBig = document.createElement('img'); imgBig.src = item.img; imgBig.style.maxWidth = '90%'; imgBig.style.maxHeight = '80%'; imgBig.style.borderRadius = '20px'; imgBig.style.border = '3px solid #f5a623';
+            lightbox.appendChild(imgBig);
+            lightbox.addEventListener('click', () => lightbox.remove());
+            document.body.appendChild(lightbox);
+        });
+        galleryGrid.appendChild(div);
+    });
+    
+    // Form submit
+    document.getElementById('contactForm')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        alert('🚧 Message received! Our engineering team will contact you soon.');
+        e.target.reset();
+    });
+    
+    // Social icons rotation
+    document.querySelectorAll('footer a').forEach(icon => {
+        icon.addEventListener('mouseenter', () => {
+            icon.style.transform = 'rotate(360deg) scale(1.2)';
+            icon.style.transition = '0.4s';
+        });
+        icon.addEventListener('mouseleave', () => {
+            icon.style.transform = 'rotate(0deg) scale(1)';
+        });
+    });
+    
+    // Active link highlight on scroll
+    window.addEventListener('scroll', () => {
+        const sections = document.querySelectorAll('section');
+        let current = '';
+        sections.forEach(section => {
+            const sectionTop = section.offsetTop - 200;
+            if (scrollY >= sectionTop) current = section.getAttribute('id');
+        });
+        navAnchors.forEach(a => {
+            a.classList.remove('active');
+            if (a.getAttribute('href') === '#' + current) a.classList.add('active');
+        });
+    });
+</script>
+</body>
+</html>
